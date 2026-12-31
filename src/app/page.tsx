@@ -17,7 +17,7 @@ export default function Home() {
     if (!ensName) return;
     setIsResolving(true);
     setResolvedProfile(null);
-    setLogs((prev) => [...prev, `🌐 [ENS] Querying resolver for name: ${ensName}...`]);
+    setLogs((prev) => [...prev, `🧪 [SIMULATION] Building a local example profile for: ${ensName}...`]);
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
     const namePrefix = ensName.toLowerCase().split('.')[0];
@@ -40,15 +40,17 @@ export default function Home() {
       address: resolvedAddress,
       capabilities,
       endpoint: resolvedEndpoint,
-      operator: 'brandon.eth'
+      operator: 'brandon.eth',
+      isMocked: true
     });
 
     setLogs((prev) => [
       ...prev,
-      `✅ Resolved name: ${ensName}`,
-      `📍 Address: ${resolvedAddress}`,
-      `🛠️  Capabilities: [${capabilities.join(', ')}]`,
-      `🔗 Endpoint: ${resolvedEndpoint}`
+      `🧪 Simulated profile: ${ensName}`,
+      `📍 Example address (not chain-verified): ${resolvedAddress}`,
+      `🛠️ Example capabilities: [${capabilities.join(', ')}]`,
+      `🔗 Example endpoint (not contacted): ${resolvedEndpoint}`,
+      'ℹ️ No blockchain query was performed.'
     ]);
     setIsResolving(false);
   };
@@ -59,16 +61,15 @@ export default function Home() {
     setIsRegistering(true);
     setLogs((prev) => [
       ...prev,
-      `📝 [REGISTRY] Initiating subdomain allocation for: ${fullName}...`,
-      `⚙️ Setting resolver text records: operator=${operator} | endpoint=${endpoint} | capabilities=${caps}`
+      `🧪 [SIMULATION] Previewing subdomain allocation for: ${fullName}...`,
+      `⚙️ Proposed text records only: operator=${operator} | endpoint=${endpoint} | capabilities=${caps}`
     ]);
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
-    const mockTx = '0x' + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
     setLogs((prev) => [
       ...prev,
-      `🎉 Subdomain "${fullName}" registered and mapped!`,
-      `🔗 Tx: https://etherscan.io/tx/${mockTx.slice(0, 24)}...`
+      `🧪 Simulation complete for "${fullName}".`,
+      'ℹ️ No transaction was submitted. The name was not registered on-chain.'
     ]);
     setIsRegistering(false);
     setNewSubdomain('');
@@ -141,7 +142,7 @@ export default function Home() {
                 background: 'rgba(16, 185, 129, 0.1)',
                 color: '#10b981',
                 border: '1px solid rgba(16, 185, 129, 0.2)'
-              }}>Live Integration</span>
+              }}>Simulation Prototype</span>
             </div>
             <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#a1a1aa' }}>
               DreamNet Partner Lab Microsite
@@ -227,6 +228,7 @@ export default function Home() {
 
             {resolvedProfile && (
               <div style={{ padding: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '10px', fontSize: '10.5px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div>Mode: {resolvedProfile.isMocked ? 'SIMULATION — NOT ON-CHAIN' : 'LIVE RESOLUTION'}</div>
                 <div>Operator: {resolvedProfile.operator}</div>
                 <div style={{ wordBreak: 'break-all' }}>Addr: {resolvedProfile.address}</div>
                 <div>Endpoint: {resolvedProfile.endpoint}</div>
@@ -240,11 +242,11 @@ export default function Home() {
           </div>
 
           <div>
-            <h4 style={{ margin: '0 0 12px 0', fontSize: '11px', color: '#71717a', fontWeight: 'bold', textTransform: 'uppercase' }}>Register Name</h4>
+            <h4 style={{ margin: '0 0 12px 0', fontSize: '11px', color: '#71717a', fontWeight: 'bold', textTransform: 'uppercase' }}>Simulate Name Registration</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <input type="text" placeholder="Desired subdomain" style={{ width: '100%', boxSizing: 'border-box', borderRadius: '8px', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.08)', padding: '8px 10px', fontSize: '11px', color: '#ffffff' }} value={newSubdomain} onChange={(e) => setNewSubdomain(e.target.value)} />
               <button onClick={handleRegister} disabled={isRegistering || !newSubdomain} style={{ width: '100%', padding: '10px', borderRadius: '8px', background: '#ec4899', color: '#ffffff', border: 'none', fontWeight: 'bold', fontSize: '11px', cursor: 'pointer' }}>
-                Register Subdomain
+                Simulate Registration
               </button>
             </div>
 
