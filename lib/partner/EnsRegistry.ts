@@ -1,4 +1,4 @@
-import { AbstractProvider, type JsonRpcProvider } from 'ethers';
+import type { AbstractProvider } from 'ethers';
 
 export interface AgentProfile {
   ensName: string;
@@ -26,7 +26,7 @@ export class EnsRegistry {
     console.log(`\n🌐 [ENS REGISTRY] Resolving Agent Profile for: ${ensName}...`);
 
     // We check if it is a standard domain. If not, or if we want to run sandbox demo:
-    if (ensName.endsWith('.dreamnet.eth') || ensName.endsWith('.test')) {
+    if (ensName.toLowerCase().endsWith('.dreamnet.eth') || ensName.toLowerCase().endsWith('.test')) {
       return this.mockResolve(ensName);
     }
 
@@ -70,9 +70,10 @@ export class EnsRegistry {
         operator,
         isMocked: false
       };
-    } catch (err: any) {
-      console.warn(`⚠️  [ENS REGISTRY] Real resolution failed (${err?.message || err}). Falling back to simulation profile.`);
-      return this.mockResolve(ensName);
+    } catch (err: unknown) {
+      const reason = err instanceof Error ? err.message : String(err);
+      console.warn(`⚠️  [ENS REGISTRY] Live resolution failed (${reason}). No mock identity will be returned.`);
+      throw err;
     }
   }
 
@@ -80,9 +81,7 @@ export class EnsRegistry {
    * Generates a high-fidelity simulation profile.
    */
   private async mockResolve(ensName: string): Promise<AgentProfile> {
-    await new Promise(resolve => setTimeout(resolve, 1200));
-
-    const namePrefix = ensName.split('.')[0];
+    const namePrefix = ensName.toLowerCase().split('.')[0];
     
     // Custom capabilities based on agent names
     let capabilities = ['llm-inference', 'social-posting'];
